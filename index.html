@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple ETL & Data Engineering Project Showcase</title>
+  <style>
+    :root {
+      --primary-color: #4a73e8;
+      --accent-color: #f26b38;
+      --bg-color: #f4f7fc;
+      --card-bg: #fff;
+      --text-color: #333;
+      --border-radius: 12px;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      padding: 30px 15px;
+    }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 25px 35px;
+      box-sizing: border-box;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: var(--primary-color);
+    }
+    p.description {
+      font-size: 1.1rem;
+      text-align: center;
+      margin-bottom: 30px;
+      line-height: 1.4;
+    }
+    .step {
+      background: #e9f0ff;
+      border-radius: var(--border-radius);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 5px rgba(74, 115, 232, 0.15);
+      border-left: 8px solid var(--accent-color);
+    }
+    .step h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.3rem;
+      color: var(--accent-color);
+    }
+    .step p {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #222;
+    }
+    .etl-output {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      padding: 15px;
+      margin-top: 15px;
+      font-family: monospace;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #0d2636;
+      box-shadow: inset 0 0 6px #c2d1ff;
+    }
+    button.run-btn {
+      background-color: var(--primary-color);
+      border: none;
+      color: white;
+      padding: 12px 22px;
+      font-size: 1rem;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      display: block;
+      margin: 20px auto 0;
+      transition: background-color 0.3s ease;
+    }
+    button.run-btn:hover {
+      background-color: var(--accent-color);
+    }
+    /* Responsive */
+    @media (max-width: 620px) {
+      .container {
+        padding: 20px 20px;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+      .step h2 {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <h1>ETL & Data Engineering Project</h1>
+    <p class="description">
+      This project simulates a mini ETL pipeline that extracts mock product review data,
+      transforms it by cleaning and analyzing sentiment, and loads it into an output summary.<br />
+      Click "Run ETL" to see the process in action.
+    </p>
+
+    <div class="step" id="extract-step" tabindex="0" aria-label="Extract step">
+      <h2>Step 1: Extract</h2>
+      <p>
+        Fetch raw review data from a simulated source (mock JSON data). Each entry contains username, review text, and rating.
+      </p>
+    </div>
+
+    <div class="step" id="transform-step" tabindex="0" aria-label="Transform step">
+      <h2>Step 2: Transform</h2>
+      <p>
+        Clean reviews by removing unnecessary whitespace and punctuation, and calculate a basic sentiment score (positive or negative) based on keywords.
+      </p>
+    </div>
+
+    <div class="step" id="load-step" tabindex="0" aria-label="Load step">
+      <h2>Step 3: Load</h2>
+      <p>
+        Display cleaned reviews and sentiment summary in a readable format, simulating loading the processed data into a data store or dashboard output.
+      </p>
+    </div>
+
+    <button class="run-btn" id="run-etl" aria-describedby="etl-desc">Run ETL Pipeline</button>
+
+    <pre class="etl-output" id="etl-output" aria-live="polite" aria-label="ETL process output"></pre>
+  </div>
+
+  <script>
+    document.getElementById('run-etl').addEventListener('click', () => {
+      const outputEl = document.getElementById('etl-output');
+      outputEl.textContent = 'Running ETL process...\n\n';
+
+      // Step 1: Extract (mock data)
+      const rawData = [
+        { user: 'Alice', review: 'Great product, loved it!', rating: 5 },
+        { user: 'Bob', review: 'Bad quality, broke in a week.', rating: 1 },
+        { user: 'Cathy', review: 'Okay, but could be better.', rating: 3 },
+        { user: 'Dan', review: 'Excellent value for money.', rating: 5 },
+        { user: 'Eva', review: 'Not what I expected :(', rating: 2 }
+      ];
+      outputEl.textContent += `Extracted ${rawData.length} reviews:\n${JSON.stringify(rawData, null, 2)}\n\n`;
+
+      // Step 2: Transform
+      function cleanText(text) {
+        return text
+          .toLowerCase()
+          .replace(/[.,!?:;()"-]/g, '')
+          .trim();
+      }
+
+      function getSentiment(text) {
+        const positiveWords = ['great', 'love', 'excellent', 'good', 'best', 'nice', 'loved', 'value'];
+        const negativeWords = ['bad', 'broke', 'worst', 'poor', 'hate', 'not', 'disappointed', 'failed'];
+
+        let score = 0;
+        const words = text.split(' ');
+
+        words.forEach(word => {
+          if (positiveWords.includes(word)) score++;
+          else if (negativeWords.includes(word)) score--;
+        });
+
+        if (score > 0) return 'Positive';
+        else if (score < 0) return 'Negative';
+        return 'Neutral';
+      }
+
+      const transformedData = rawData.map(entry => {
+        const cleanReview = cleanText(entry.review);
+        const sentiment = getSentiment(cleanReview);
+        return { ...entry, cleanReview, sentiment };
+      });
+
+      outputEl.textContent += `Transformed Data:\n${JSON.stringify(transformedData, null, 2)}\n\n`;
+
+      // Step 3: Load
+      const sentimentCount = transformedData.reduce(
+        (acc, cur) => {
+          acc[cur.sentiment] = (acc[cur.sentiment] || 0) + 1;
+          return acc;
+        },
+        {}
+      );
+
+      const summary = `Sentiment Summary:\n- Positive: ${sentimentCount.Positive || 0}\n- Negative: ${sentimentCount.Negative || 0}\n- Neutral: ${sentimentCount.Neutral || 0}`;
+
+      outputEl.textContent += `Loading cleansed data and sentiment summary...\n\n${summary}\n\nETL Process Completed! ✅`;
+      outputEl.scrollTop = outputEl.scrollHeight;
+    });
+  </script>
+</body>
+</html>
